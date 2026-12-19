@@ -106,6 +106,9 @@
           display: none;
         }
       }
+      .pnl-hide {
+        display: none !important;
+      }
       header.app-header {
         background: linear-gradient(135deg, var(--brand-blue-dark) 0%, var(--brand-blue) 52%, var(--brand-green) 100%);
         color: #ffffff;
@@ -1366,7 +1369,7 @@
                   <th class="num sup-money">Power</th>
                   <th class="num sup-money">Packaging</th>
                   <th class="num">Revenue</th>
-                  <th class="num">Batch P&amp;L (Owner)</th>
+                  <th class="num pnl-hide">Batch P&amp;L</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -1669,6 +1672,29 @@
           </form>
         </div>
 
+        <div class="card" id="approvalCard" style="display: none">
+          <h2>Expenses Awaiting Your Approval</h2>
+          <p class="muted">
+            Under UGX 50,000 the Manager approves. UGX 50,000 and above the Owner approves. A reason is needed to reject
+            and optional to approve.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Spent by</th>
+                  <th>Category</th>
+                  <th>Note</th>
+                  <th class="num">Amount</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="approvalBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="card">
           <h2>Daily Total Expenditures</h2>
           <div class="bulk-bar">
@@ -1834,8 +1860,8 @@
         <div class="card" id="pendingPriceCard" style="display: none">
           <h2>Deliveries Awaiting Price</h2>
           <p class="muted">
-            The Production Manager logs the maize that arrives. Enter what the supplier charges so it is added to the
-            supplier balance.
+            Production logs the maize that arrives. Enter what the supplier charges so it is added to the supplier
+            balance.
           </p>
           <div class="table-wrap">
             <table>
@@ -1939,6 +1965,52 @@
       <!-- 9. CONTROL & SETTINGS (GENERAL MANAGER ONLY) -->
       <section id="tab-settings" class="tab-panel">
         <div class="page-summary-strip" id="summary-settings"></div>
+        <div class="card">
+          <h2>Cash Taken Out or Put Into the Business</h2>
+          <div class="formula-note">
+            Record money you take out of the business (or add back). It changes Actual Cash on Hand and shows on the
+            Executive Dashboard.
+          </div>
+          <form onsubmit="addOwnerCash(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="ocType">Type</label>
+                <select id="ocType">
+                  <option>Withdrawal</option>
+                  <option>Money added</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ocDate">Date</label>
+                <input type="date" id="ocDate" required />
+              </div>
+              <div class="form-group">
+                <label for="ocAmount">Amount (UGX)</label>
+                <input type="number" id="ocAmount" min="1" step="1" required />
+              </div>
+              <div class="form-group">
+                <label for="ocNote">Note</label>
+                <input type="text" id="ocNote" placeholder="e.g. personal, school fees" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Record</button>
+          </form>
+          <div class="table-wrap" style="margin-top: 12px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th class="num">Amount</th>
+                  <th>Note</th>
+                  <th>By</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ownerCashBody"></tbody>
+            </table>
+          </div>
+        </div>
         <div class="card">
           <h2>Administrator Tools &amp; Backup Controls (Owner Only)</h2>
           <div class="admin-toolbar">
@@ -2255,6 +2327,7 @@
         labourRate: 40,
         bagCosts: { ...DEFAULT_BAG_COSTS },
         openingCash: 0,
+        ownerCash: [],
         allanOpeningBalance: 0,
         supplierOpenings: {},
         openingPackaging: { "5kg": 0, "10kg": 0, "25kg": 0, "50kg": 0 },
@@ -2385,6 +2458,102 @@
         return structuredClone(BASELINE_STATE);
       }
 
+      function addOwnerCash(e) {
+        e.preventDefault();
+        if (!isOwner()) return;
+        const amt = Number(document.getElementById("ocAmount").value || 0);
+        if (!(amt > 0)) return;
+        if (!Array.isArray(state.ownerCash)) state.ownerCash = [];
+        state.ownerCash.push({
+          id: "oc-" + Date.now(),
+          type: document.getElementById("ocType").value,
+          date: document.getElementById("ocDate").value,
+          amount: amt,
+          note: document.getElementById("ocNote").value.trim(),
+        });
+        addAudit(`${document.getElementById("ocType").value}: ${fmtUgx(amt)}`);
+        saveState();
+        e.target.reset();
+        renderAll();
+        showToast("Recorded. Cash on Hand updated.");
+      }
+
+      function deleteOwnerCash(id) {
+        if (!isOwner() || !confirm("Delete this entry? Cash on Hand will change.")) return;
+        state.ownerCash = (state.ownerCash || []).filter((x) => x.id !== id);
+        addAudit("Deleted an owner cash entry.");
+        saveState();
+        renderAll();
+      }
+
+      function renderOwnerCash() {
+        const body = document.getElementById("ownerCashBody");
+        if (!body) return;
+        const d = document.getElementById("ocDate");
+        if (d && !d.value) d.value = new Date(Date.now() + 108e5).toISOString().slice(0, 10);
+        const rows = (state.ownerCash || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        body.innerHTML = rows.length
+          ? rows
+              .map(
+                (x) =>
+                  `<tr><td>${x.date}</td><td>${x.type}</td><td class="num">${fmtUgx(x.amount)}</td><td>${x.note || ""}</td><td>${x.recBy || ""}</td><td><button type="button" class="btn btn-light btn-sm" onclick="deleteOwnerCash('${x.id}')">Delete</button></td></tr>`,
+              )
+              .join("")
+          : '<tr><td colspan="6" class="muted">Nothing recorded yet.</td></tr>';
+      }
+
+      const EXPENSE_LIMIT = 50000;
+      const expCounts = (x) => x.status !== "Rejected";
+      function canApproveExpense(x) {
+        if (!x || x.status !== "Pending") return false;
+        if (P.role === "owner") return true;
+        return P.role === "gm" && Number(x.amount || 0) < EXPENSE_LIMIT && x.by !== (P.user && P.user.uid);
+      }
+      function approverLabel(x) {
+        return Number(x.amount || 0) < EXPENSE_LIMIT ? "Manager" : "Owner";
+      }
+      function expBadge(x) {
+        if (x.status === "Pending") return `<span class="badge badge-amber">Awaiting ${approverLabel(x)}</span>`;
+        if (x.status === "Rejected") return '<span class="badge badge-red">Rejected</span>';
+        return x.status === "Approved" ? '<span class="badge badge-green">Approved</span>' : "";
+      }
+      function decideExpense(id, ok) {
+        const x = state.expenditures.find((e) => e.id === id);
+        if (!x || !canApproveExpense(x)) return;
+        const box = document.getElementById("why-" + id);
+        const why = box ? box.value.trim().slice(0, 200) : "";
+        if (!ok && !why) {
+          showToast("Write the reason for rejecting first.");
+          if (box) box.focus();
+          return;
+        }
+        x.status = ok ? "Approved" : "Rejected";
+        if (why) x.decisionNote = why;
+        else delete x.decisionNote;
+        x.approvedBy = P.user.uid;
+        x.approvedByName = P.name || "";
+        x.approvedAt = Date.now();
+        addAudit(
+          `${ok ? "Approved" : "Rejected"} expense ${x.category} ${fmtUgx(x.amount)} (${x.byName || ""})${why ? ": " + why : ""}`,
+        );
+        saveState();
+        renderAll();
+        showToast(ok ? "Expense approved." : "Expense rejected.");
+      }
+      function renderApprovals() {
+        const card = document.getElementById("approvalCard");
+        if (!card) return;
+        const mine = state.expenditures.filter(canApproveExpense);
+        const show = (P.role === "owner" || P.role === "gm") && mine.length > 0;
+        card.style.display = show ? "" : "none";
+        document.getElementById("approvalBody").innerHTML = mine
+          .map(
+            (x) =>
+              `<tr><td>${x.date}</td><td>${x.byName || ""}</td><td><strong>${x.category}</strong></td><td>${x.note || ""}</td><td class="num"><strong>${fmtUgx(x.amount)}</strong></td><td><input type="text" id="why-${x.id}" maxlength="200" placeholder="Reason (needed to reject)" style="min-width:190px;margin-right:6px" /><button type="button" class="btn btn-primary btn-sm" onclick="decideExpense('${x.id}',true)">Approve</button> <button type="button" class="btn btn-danger btn-sm" onclick="decideExpense('${x.id}',false)">Reject</button></td></tr>`,
+          )
+          .join("");
+      }
+
       function saveState() {
         const b = document.getElementById("storageBadge");
         if (b) b.textContent = "Saved to cloud";
@@ -2436,7 +2605,9 @@
         );
       }
       function getExpendituresForDate(d) {
-        return state.expenditures.filter((x) => x.date === d).reduce((s, x) => s + Number(x.amount || 0), 0);
+        return state.expenditures
+          .filter((x) => x.date === d && expCounts(x))
+          .reduce((s, x) => s + Number(x.amount || 0), 0);
       }
       function getCreditIssuedForDate(d) {
         return state.credits.filter((c) => c.date === d).reduce((s, c) => s + Number(c.amount || 0), 0);
@@ -2714,7 +2885,6 @@
         <span>Prod. Loss: <strong>${fmt(c.productionLossKg)} Kg</strong></span>
         <span class="sup-money">Total Cost: <strong>${fmtUgx(c.totalBatchCost)}</strong></span>
         <span>Revenue: <strong>${fmtUgx(c.batchRevenue)}</strong></span>
-        <span>Batch P&amp;L: ${pnlHtml}</span>
       `;
       }
 
@@ -3445,6 +3615,8 @@
             note: r.querySelector(".opex-note").value.trim(),
             by: P.user ? P.user.uid : "",
             byName: P.name || "",
+            byRole: P.role || "",
+            status: P.role === "owner" ? "Approved" : "Pending",
           }))
           .filter((x) => x.amount > 0);
         if (!items.length) {
@@ -3841,6 +4013,7 @@
           ["  - Bran in Store Value (UGX)", Math.round(t.branInStoreValue)],
           ["  - Packaging Stock Value (UGX)", Math.round(t.totalPkgClosingValue)],
           ["Actual Cash on Hand (UGX)", Math.round(t.liveCashDrawer)],
+          ["Owner Withdrawals, net (UGX)", Math.round(t.ownerWithdrawn - t.ownerAdded)],
           ["Open Customer Credit (UGX)", Math.round(t.openCreditBalance)],
           ["Total Assets (UGX)", Math.round(t.totalAssets)],
           ["Supplier Payable / Liability (UGX)", Math.round(t.allanBalanceDue)],
@@ -4008,8 +4181,19 @@
           Category: x.category,
           Amount_UGX: Math.round(Number(x.amount || 0)),
           Notes: x.note || "",
+          Status: x.status || "Approved",
+          Approved_By: x.approvedByName || "",
+          Decision_Reason: x.decisionNote || "",
         }));
-        appendJsonSheet("Expenditures", opexRows, ["Date", "Category", "Amount_UGX", "Notes"]);
+        appendJsonSheet("Expenditures", opexRows, [
+          "Date",
+          "Category",
+          "Amount_UGX",
+          "Notes",
+          "Status",
+          "Approved_By",
+          "Decision_Reason",
+        ]);
 
         const pkgRows = ["5kg", "10kg", "25kg", "50kg"].map((sz) => {
           const rate = getBagRate(sz),
@@ -4113,7 +4297,7 @@
             .filter((r) => r.date === d)
             .reduce((sum, r) => sum + Number(r.amount || 0), 0);
           const opexOut = state.expenditures
-            .filter((x) => x.date === d)
+            .filter((x) => x.date === d && expCounts(x))
             .reduce((sum, x) => sum + Number(x.amount || 0), 0);
           const allanPaid = state.supplierTxns
             .filter((tx) => tx.date === d)
@@ -4290,7 +4474,7 @@
           r.rev += c.batchRevenue;
           r.cost += c.batchRevenue - c.batchProfitLoss;
         });
-        state.expenditures.forEach((x) => {
+        state.expenditures.filter(expCounts).forEach((x) => {
           const k = profitKey(x.date, view);
           if (k) row(k).exp += Number(x.amount || 0);
         });
@@ -4416,7 +4600,7 @@
         const totalCreditIssued = state.credits.reduce((s, c) => s + Number(c.amount || 0), 0);
         const totalRepayments = state.repayments.reduce((s, r) => s + Number(r.amount || 0), 0);
         const openCreditBalance = Math.max(0, totalCreditIssued - totalRepayments);
-        const totalOpex = state.expenditures.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const totalOpex = state.expenditures.filter(expCounts).reduce((s, x) => s + Number(x.amount || 0), 0);
         const adjustedBatchProfitLoss = rawBatchProfitLoss - totalOpex;
 
         let allanBalanceDue = supplierOpeningTotal(),
@@ -4429,8 +4613,17 @@
         const effectiveSalesTotal = grossSales;
         salesCashCollected = grossSales;
         const cashCollected = grossSales + totalRepayments;
+        const ownerList = Array.isArray(state.ownerCash) ? state.ownerCash : [];
+        const ownerWithdrawn = ownerList
+          .filter((x) => x.type !== "Money added")
+          .reduce((n, x) => n + Number(x.amount || 0), 0);
+        const ownerAdded = ownerList
+          .filter((x) => x.type === "Money added")
+          .reduce((n, x) => n + Number(x.amount || 0), 0);
         const liveCashDrawer =
-          Number(state.openingCash || 0) +
+          Number(state.openingCash || 0) -
+          ownerWithdrawn +
+          ownerAdded +
           cashCollected -
           totalCreditIssued -
           totalOpex -
@@ -4469,6 +4662,8 @@
           totalBatchRevenue,
           rawBatchProfitLoss,
           adjustedBatchProfitLoss,
+          ownerWithdrawn,
+          ownerAdded,
           totalSoldKg,
           grossSales,
           effectiveSalesTotal,
@@ -4593,10 +4788,15 @@
         const worthCls = t.netBusinessWorth >= 0 ? "profit" : "loss";
 
         renderProfitPeriods();
+        renderOwnerCash();
+        renderApprovals();
+        const pendingExp = state.expenditures.filter((x) => x.status === "Pending");
         document.getElementById("dashboardKpis").innerHTML = `
         <div class="kpi-card green"><div class="label">Net Business Worth</div><div class="value ${worthCls}">${fmtUgx(t.netBusinessWorth)}</div><div class="sub">Assets ${fmtUgx(t.totalAssets)} &minus; Supplier ${fmtUgx(t.allanBalanceDue)}</div></div>
         <div class="kpi-card ${t.adjustedBatchProfitLoss >= 0 ? "green" : "red"}"><div class="label">Production P&amp;L</div><div class="value ${pnlCls}">${fmtUgx(t.adjustedBatchProfitLoss)}</div><div class="sub">After packaging &amp; OpEx</div></div>
-        <div class="kpi-card"><div class="label">Actual Cash on Hand</div><div class="value">${fmtUgx(t.liveCashDrawer)}</div><div class="sub">Coll ${fmtUgx(t.cashCollected)} &minus; Credit ${fmtUgx(t.totalCreditIssued)} &minus; Exp &minus; Supplier Paid &minus; Pkg Cash</div></div>
+        <div class="kpi-card"><div class="label">Actual Cash on Hand</div><div class="value">${fmtUgx(t.liveCashDrawer)}</div><div class="sub">Running balance since opening cash, after expenses, supplier payments and owner withdrawals</div></div>
+        <div class="kpi-card ${pendingExp.length ? "amber" : ""}"><div class="label">Expenses Awaiting Approval</div><div class="value">${pendingExp.length}</div><div class="sub">${fmtUgx(pendingExp.reduce((n, x) => n + Number(x.amount || 0), 0))} in total</div></div>
+        <div class="kpi-card ${t.ownerWithdrawn > t.ownerAdded ? "amber" : ""}"><div class="label">Owner Withdrawals</div><div class="value">${fmtUgx(t.ownerWithdrawn - t.ownerAdded)}</div><div class="sub">Taken ${fmtUgx(t.ownerWithdrawn)} &bull; Added back ${fmtUgx(t.ownerAdded)}</div></div>
         <div class="kpi-card amber"><div class="label">Total Stock Value</div><div class="value">${fmtUgx(t.totalStockValue)}</div><div class="sub">Raw ${fmtUgx(t.unmilledMaizeValue)} &bull; Flour ${fmtUgx(t.flourInStoreValue)} &bull; Bran ${fmtUgx(t.branInStoreValue)} &bull; Pkg ${fmtUgx(t.totalPkgClosingValue)}</div></div>
       `;
 
@@ -4630,14 +4830,12 @@
       `;
 
         document.getElementById("momKpis").innerHTML = `
-        <div class="kpi-card ${t.adjustedBatchProfitLoss >= 0 ? "green" : "red"}"><div class="label">Production P&amp;L</div><div class="value ${pnlCls}">${fmtUgx(t.adjustedBatchProfitLoss)}</div><div class="sub">After packaging &amp; OpEx</div></div>
         <div class="kpi-card green"><div class="label">Flour Yield %</div><div class="value">${t.overallFlourYieldPct.toFixed(1)}%</div><div class="sub">Flour ${fmt(t.totalFlourKg)} Kg &bull; Bran ${fmt(t.totalBranKg)} Kg</div></div>
         <div class="kpi-card"><div class="label">Actual Cash on Hand</div><div class="value">${fmtUgx(t.liveCashDrawer)}</div><div class="sub">After ${fmtUgx(t.totalOpex)} expenses &amp; ${fmtUgx(t.totalPaidToAllan)} Supplier</div></div>
         <div class="kpi-card amber"><div class="label">Store Balance (Flour)</div><div class="value">${fmt(t.flourInStoreKg)} Kg</div><div class="sub">Bran left: ${fmt(t.branInStoreKg)} Kg</div></div>
       `;
 
         document.getElementById("momTableBody").innerHTML = `
-        <tr><td>Production P&amp;L</td><td class="num">${fmtUgx(t.adjustedBatchProfitLoss)}</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">${fmtUgx(t.adjustedBatchProfitLoss)}</td></tr>
         <tr><td>Flour Produced &amp; Yield %</td><td class="num">${fmt(t.totalFlourKg)} Kg (${t.overallFlourYieldPct.toFixed(1)}%)</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">${fmt(t.totalFlourKg)} Kg</td></tr>
         <tr><td>Bran Produced</td><td class="num">${fmt(t.totalBranKg)} Kg</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">${fmt(t.totalBranKg)} Kg</td></tr>
         <tr><td>Total Sales (SKU Sum)</td><td class="num">${fmtUgx(t.grossSales)}</td><td class="num">${fmtUgx(state.mtdReference.lmtdSales)}</td><td class="num">${fmtUgx(t.grossSales - state.mtdReference.lmtdSales)}</td><td class="num">&mdash;</td><td class="num">${fmtUgx(t.grossSales)}</td></tr>
@@ -4678,7 +4876,7 @@
             <td class="num">${fmt(c.branKg)}${c.hasPendingBran ? "*" : ""}</td>
             <td class="num">${fmt(c.productionLossKg)}</td>
             <td class="num sup-money">${fmt(c.maizeCost)}</td><td class="num sup-money">${fmt(c.labourCost)}</td><td class="num sup-money">${fmt(c.powerCost)}</td>
-            <td class="num sup-money">${fmt(c.packagingCost)}</td><td class="num">${fmt(c.batchRevenue)}</td><td class="num">${pnlCell}</td>
+            <td class="num sup-money">${fmt(c.packagingCost)}</td><td class="num">${fmt(c.batchRevenue)}</td><td class="num pnl-hide">${pnlCell}</td>
             <td>
               ${c.uncleanedRawKg > 0 ? `<button type="button" class="btn btn-primary btn-sm" onclick="openCleanStageModal('${b.id}')">+ Clean</button>` : ""}
               ${c.unmilledCleanedKg > 0 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openMillStageModal('${b.id}')">+ Mill</button>` : ""}
@@ -4835,11 +5033,11 @@
           .sort((a, b) => b.localeCompare(a))
           .map((d) => {
             const items = opexByDate.get(d);
-            const total = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+            const total = items.filter(expCounts).reduce((s, x) => s + Number(x.amount || 0), 0);
             const open = expandedOpexDates.has(d);
             let html = `<tr><td><strong>${d}</strong></td><td class="num">${items.length}</td><td class="num"><strong>${fmtUgx(total)}</strong></td><td><button type="button" class="btn btn-light btn-sm" onclick="expandedOpexDates.${open ? "delete" : "add"}('${d}');renderAll();">${open ? "Hide Items" : `View Items (${items.length})`}</button></td></tr>`;
             if (open) {
-              html += `<tr class="detail-row"><td colspan="4"><table class="sub-table"><tbody>${items.map((x) => `<tr><td><input type="checkbox" ${selectedOpexIds.has(x.id) ? "checked" : ""} onchange="toggleSelect(selectedOpexIds,'${x.id}',this.checked)" /></td><td><strong>${x.category}</strong></td><td>${x.byName || "&mdash;"}</td><td>${x.note || "&mdash;"}</td><td class="num">${fmtUgx(x.amount)}</td><td><button type="button" class="btn btn-light btn-sm btn-edit-action" onclick="editOpexEntry('${x.id}')">Edit</button> <button type="button" class="btn btn-danger btn-sm btn-delete-action" onclick="deleteSingle('expenditures',selectedOpexIds,'${x.id}','expenditure')">Delete</button></td></tr>`).join("")}</tbody></table></td></tr>`;
+              html += `<tr class="detail-row"><td colspan="4"><table class="sub-table"><tbody>${items.map((x) => `<tr><td><input type="checkbox" ${selectedOpexIds.has(x.id) ? "checked" : ""} onchange="toggleSelect(selectedOpexIds,'${x.id}',this.checked)" /></td><td><strong>${x.category}</strong></td><td>${x.byName || "&mdash;"}</td><td>${x.note || "&mdash;"}</td><td class="num">${fmtUgx(x.amount)}</td><td>${expBadge(x)}${x.approvedByName ? `<br><small>by ${x.approvedByName}</small>` : ""}${x.decisionNote ? `<br><small><em>${x.decisionNote}</em></small>` : ""}</td><td><button type="button" class="btn btn-light btn-sm btn-edit-action" onclick="editOpexEntry('${x.id}')">Edit</button> <button type="button" class="btn btn-danger btn-sm btn-delete-action" onclick="deleteSingle('expenditures',selectedOpexIds,'${x.id}','expenditure')">Delete</button></td></tr>`).join("")}</tbody></table></td></tr>`;
             }
             return html;
           })
@@ -5001,16 +5199,10 @@
       const DEFAULT_TERMS = {
         version: "1.0",
         title: "Terms and Conditions of Use",
-        text: 'Version 1.0, effective 19 December 2026\n\nThese Terms and Conditions ("Terms") are an agreement between Abia Tech Solutions ("we", "us", "the Provider") and the business that signs up to use LegerPro ("you", "the Business"). Please read them carefully. By ticking "I have read and accept" when you sign up, you agree to these Terms on behalf of yourself and your Business.\n\n1. The service\n1.1 We provide an online system that helps a business record and track its sales, credit, expenses, stock, suppliers, production and related reports ("the Service").\n1.2 Each business has its own private account. Your records are kept separate from those of every other business, and no other business can see them.\n1.3 You must be at least 18 years old and authorised to sign up on behalf of the Business.\n\n2. Accounts and users\n2.1 The person who signs up with the invite code we give them becomes the Owner of the Business account. The Owner may invite staff and give each person a role (for example General Manager, Sales Manager, Production Manager or Cashier) that decides what they can see and do. A Business may have as many users as it needs, including several people in the same role.\n2.2 Each person must use their own login. Passwords must not be shared. You are responsible for everything done using your Business\'s logins.\n2.3 The Owner must remove or change the access of any staff member who leaves or should no longer have access.\n2.4 Every user must accept these Terms before using the Service. When we change the Terms (see section 12), every user must accept the new version before continuing.\n\n3. Free first month\n3.1 A new Business can use the Service free of charge until the 28th day of the month after the month in which it joined. For example, a Business that joins on 10 December may use the Service free until 28 January.\n3.2 The free period is meant to let you try the Service and see its value. No payment is needed during it.\n\n4. Subscription and payment\n4.1 After the free period, the Service is paid for monthly, in advance. The monthly price for your Business is agreed with us and recorded on your Business\'s account. Different businesses may have different prices.\n4.2 Payment for the coming month must be made on or before the 28th day of each month. Each payment extends access up to the 28th of the following month.\n4.3 Payment is made by mobile money or another method we tell you about, as shown on your Business\'s account. A payment counts only once it has been confirmed and recorded on your account.\n4.4 Payments already made are not refunded, unless we decide otherwise in a particular case.\n4.5 We may change the price for a Business by giving at least 30 days\' written notice (including a message in the system). The new price applies from the next payment period.\n\n5. Reminders\n5.1 To help you avoid interruption, the system shows a payment reminder to all users every day on the 25th, 26th and 27th of the month, if payment for the next period has not been recorded.\n5.2 We may also send reminders by SMS, WhatsApp, phone call or email. Not receiving a reminder does not change the payment deadline.\n\n6. What happens if you do not pay\n6.1 If payment has not been recorded by the end of the 28th, your Business account is locked automatically.\n6.2 While the account is locked, no user can access any records, reports or other data in the Service. Users can only see a payment page showing the amount due and how to pay. Data cannot be viewed, changed, exported or downloaded while the account is locked.\n6.3 Your account is unlocked immediately once payment is confirmed and recorded, and all your records will be exactly as you left them.\n6.4 Locking an account for non-payment is not a breach of this agreement by us, and we are not responsible for any loss, delay or inconvenience caused by a lock.\n\n7. Keeping your data after a lock\n7.1 We will keep your Business\'s data safely for 3 months after the date your account is locked.\n7.2 If you pay within those 3 months, your account and all your data are restored in full.\n7.3 If your account stays locked for more than 3 months, we may permanently delete your Business\'s data, and it cannot be recovered. We will try to send a final notice before deletion, but we are not required to do so.\n7.4 This section also applies if you or we end the agreement under section 11.\n\n8. Your data and privacy\n8.1 Your data belongs to your Business. We do not own it and will not sell it. We only use it to run the Service, keep it secure, and provide support.\n8.2 The records you enter may include personal information about your customers, suppliers and staff. You are responsible for having the right to record that information and for using it lawfully.\n8.3 We will take reasonable steps to protect the data we hold in line with the Data Protection and Privacy Act, 2019 of Uganda and other applicable laws. We will only share data where the law requires us to, or where you have asked us to.\n8.4 We may see your Business\'s data and account details where needed to give support, fix a problem, confirm payments or keep the Service secure.\n8.5 We record when each user accepts these Terms (the person, the Business, the date and time, and the version accepted). We keep this record as proof of your agreement.\n\n9. Your responsibilities\n9.1 You must enter records honestly and accurately, and use the Service only for lawful business purposes.\n9.2 You must not try to access another business\'s data, bypass the payment lock, copy or resell the Service, or interfere with how it works.\n9.3 You must keep your own copies of any information you need to keep by law or for your own purposes, as far as the Service allows.\n\n10. Limits of the Service and our responsibility\n10.1 The Service is a tool. Totals, balances, profit figures and reports are calculated from the information you enter. If entries are missing, wrong or late, the results will be wrong. You remain responsible for your business decisions.\n10.2 The Service is not accounting, tax, legal or financial advice.\n10.3 We work to keep the Service available and secure, but we do not promise that it will always be free of interruptions or errors. The Service is provided "as is".\n10.4 To the fullest extent the law allows, we are not responsible for indirect or consequential losses (such as lost profits or lost business). Our total responsibility for any claim is limited to the amount you paid us in the 3 months before the claim arose.\n\n11. Ending the agreement\n11.1 You may stop using the Service at any time by telling us. You must still pay any amount already due.\n11.2 We may suspend or end your account if you break these Terms, misuse the Service, or put other users or the Service at risk. We will try to tell you why.\n11.3 When the agreement ends, the 3-month data period in section 7 applies.\n\n12. Changes to these Terms\n12.1 We may update these Terms from time to time. Each version has a version number and an effective date.\n12.2 When the Terms change, we will tell you in the system, and every user must accept the new version the next time they log in. If you do not accept, you will not be able to continue using the Service.\n\n13. General\n13.1 These Terms are governed by the laws of the Republic of Uganda. Any dispute will first be discussed in good faith, and if not resolved, will be handled by the courts of Uganda.\n13.2 These Terms are the whole agreement between you and us about the Service. If any part is found invalid, the rest still applies.\n13.3 We may contact you using the phone number or email on your account.\n\n14. Contact\nAbia Tech Solutions\nPhone / WhatsApp: 0701721208\nEmail: abiaaturinda03@gmail.com\n\nBy ticking "I have read and accept", I confirm that I have read these Terms, that I am authorised to accept them for my Business, and that I agree to be bound by them.',
+        text: 'Version 1.0, effective 19 December 2026\n\nThese Terms and Conditions ("Terms") are an agreement between Abia Tech Solutions ("we", "us", "the Provider") and the business that signs up to use LegerPro ("you", "the Business"). Please read them carefully. By ticking "I have read and accept" when you sign up, you agree to these Terms on behalf of yourself and your Business.\n\n1. The service\n1.1 We provide an online system that helps a business record and track its sales, credit, expenses, stock, suppliers, production and related reports ("the Service").\n1.2 Each business has its own private account. Your records are kept separate from those of every other business, and no other business can see them.\n1.3 You must be at least 18 years old and authorised to sign up on behalf of the Business.\n\n2. Accounts and users\n2.1 The person who signs up with the invite code we give them becomes the Owner of the Business account. The Owner may invite staff and give each person a role (for example Manager, Sales, Production or Cashier) that decides what they can see and do. A Business may have as many users as it needs, including several people in the same role.\n2.2 Each person must use their own login. Passwords must not be shared. You are responsible for everything done using your Business\'s logins.\n2.3 The Owner must remove or change the access of any staff member who leaves or should no longer have access.\n2.4 Every user must accept these Terms before using the Service. When we change the Terms (see section 12), every user must accept the new version before continuing.\n\n3. Free first month\n3.1 A new Business can use the Service free of charge until the 28th day of the month after the month in which it joined. For example, a Business that joins on 10 December may use the Service free until 28 January.\n3.2 The free period is meant to let you try the Service and see its value. No payment is needed during it.\n\n4. Subscription and payment\n4.1 After the free period, the Service is paid for monthly, in advance. The monthly price for your Business is agreed with us and recorded on your Business\'s account. Different businesses may have different prices.\n4.2 Payment for the coming month must be made on or before the 28th day of each month. Each payment extends access up to the 28th of the following month.\n4.3 Payment is made by mobile money or another method we tell you about, as shown on your Business\'s account. A payment counts only once it has been confirmed and recorded on your account.\n4.4 Payments already made are not refunded, unless we decide otherwise in a particular case.\n4.5 We may change the price for a Business by giving at least 30 days\' written notice (including a message in the system). The new price applies from the next payment period.\n\n5. Reminders\n5.1 To help you avoid interruption, the system shows a payment reminder to all users every day on the 25th, 26th and 27th of the month, if payment for the next period has not been recorded.\n5.2 We may also send reminders by SMS, WhatsApp, phone call or email. Not receiving a reminder does not change the payment deadline.\n\n6. What happens if you do not pay\n6.1 If payment has not been recorded by the end of the 28th, your Business account is locked automatically.\n6.2 While the account is locked, no user can access any records, reports or other data in the Service. Users can only see a payment page showing the amount due and how to pay. Data cannot be viewed, changed, exported or downloaded while the account is locked.\n6.3 Your account is unlocked immediately once payment is confirmed and recorded, and all your records will be exactly as you left them.\n6.4 Locking an account for non-payment is not a breach of this agreement by us, and we are not responsible for any loss, delay or inconvenience caused by a lock.\n\n7. Keeping your data after a lock\n7.1 We will keep your Business\'s data safely for 3 months after the date your account is locked.\n7.2 If you pay within those 3 months, your account and all your data are restored in full.\n7.3 If your account stays locked for more than 3 months, we may permanently delete your Business\'s data, and it cannot be recovered. We will try to send a final notice before deletion, but we are not required to do so.\n7.4 This section also applies if you or we end the agreement under section 11.\n\n8. Your data and privacy\n8.1 Your data belongs to your Business. We do not own it and will not sell it. We only use it to run the Service, keep it secure, and provide support.\n8.2 The records you enter may include personal information about your customers, suppliers and staff. You are responsible for having the right to record that information and for using it lawfully.\n8.3 We will take reasonable steps to protect the data we hold in line with the Data Protection and Privacy Act, 2019 of Uganda and other applicable laws. We will only share data where the law requires us to, or where you have asked us to.\n8.4 We may see your Business\'s data and account details where needed to give support, fix a problem, confirm payments or keep the Service secure.\n8.5 We record when each user accepts these Terms (the person, the Business, the date and time, and the version accepted). We keep this record as proof of your agreement.\n\n9. Your responsibilities\n9.1 You must enter records honestly and accurately, and use the Service only for lawful business purposes.\n9.2 You must not try to access another business\'s data, bypass the payment lock, copy or resell the Service, or interfere with how it works.\n9.3 You must keep your own copies of any information you need to keep by law or for your own purposes, as far as the Service allows.\n\n10. Limits of the Service and our responsibility\n10.1 The Service is a tool. Totals, balances, profit figures and reports are calculated from the information you enter. If entries are missing, wrong or late, the results will be wrong. You remain responsible for your business decisions.\n10.2 The Service is not accounting, tax, legal or financial advice.\n10.3 We work to keep the Service available and secure, but we do not promise that it will always be free of interruptions or errors. The Service is provided "as is".\n10.4 To the fullest extent the law allows, we are not responsible for indirect or consequential losses (such as lost profits or lost business). Our total responsibility for any claim is limited to the amount you paid us in the 3 months before the claim arose.\n\n11. Ending the agreement\n11.1 You may stop using the Service at any time by telling us. You must still pay any amount already due.\n11.2 We may suspend or end your account if you break these Terms, misuse the Service, or put other users or the Service at risk. We will try to tell you why.\n11.3 When the agreement ends, the 3-month data period in section 7 applies.\n\n12. Changes to these Terms\n12.1 We may update these Terms from time to time. Each version has a version number and an effective date.\n12.2 When the Terms change, we will tell you in the system, and every user must accept the new version the next time they log in. If you do not accept, you will not be able to continue using the Service.\n\n13. General\n13.1 These Terms are governed by the laws of the Republic of Uganda. Any dispute will first be discussed in good faith, and if not resolved, will be handled by the courts of Uganda.\n13.2 These Terms are the whole agreement between you and us about the Service. If any part is found invalid, the rest still applies.\n13.3 We may contact you using the phone number or email on your account.\n\n14. Contact\nAbia Tech Solutions\nPhone / WhatsApp: 0701721208\nEmail: abiaaturinda03@gmail.com\n\nBy ticking "I have read and accept", I confirm that I have read these Terms, that I am authorised to accept them for my Business, and that I agree to be bound by them.',
       };
       const hhmm = (ms) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const ROLE_LABEL = {
-        owner: "Owner",
-        gm: "General Manager",
-        sales: "Sales Manager",
-        ops: "Production Manager",
-        staff: "Cashier",
-      };
+      const ROLE_LABEL = { owner: "Owner", gm: "Manager", sales: "Sales", ops: "Production", staff: "Cashier" };
       const ROLE_TABS = {
         owner: ["dashboard", "mom", "milling", "sales", "credit", "expenditures", "packaging", "suppliers", "settings"],
         gm: ["mom", "milling", "sales", "credit", "expenditures", "packaging", "suppliers"],
@@ -5028,6 +5220,7 @@
           "supplierOpenings",
           "openingPackaging",
           "mtdReference",
+          "ownerCash",
         ],
         sales: ["sales", "dispatches"],
         credit: ["credits", "repayments"],
@@ -5050,6 +5243,7 @@
         "millingBatches",
         "packagingRestocks",
         "supplierTxns",
+        "ownerCash",
       ];
       const P = { ls: [], offset: 0, last: {}, loaded: {}, expLast: {}, team: {}, invites: [] };
 
@@ -5172,11 +5366,11 @@
             `${head}<h2>Almost ready</h2><p class="p-sub">Open <code>index.html</code>, find <code>firebaseConfig</code> and paste your Firebase <code>apiKey</code> and <code>appId</code> (Project settings → Your apps).</p>`,
           );
         if (name === "login")
-          return wrap(`${head}<h2>Sign in</h2><p class="p-sub">Staff use their phone number. The platform admin uses an email address.</p>
+          return wrap(`${head}<h2>Sign in</h2>
           <form onsubmit="doLogin(event)"><label>Phone number or email</label><input id="lgPh" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="0701234567 or name@email.com" required>
           <label>Password</label><input id="lgPw" type="password" autocomplete="current-password" required>${m}
           <div class="p-row"><button class="p-btn" type="submit">Sign in</button><button class="p-btn alt" type="button" onclick="showScreen('join')">I have an invite code</button></div></form>
-          <p class="p-sub" style="margin-top:14px">By signing in you agree to the <a href="#" onclick="toggleLoginTerms();return false">Terms and Conditions</a>. You are asked to accept them the first time you sign in, and again whenever they change.</p><div id="loginTerms" style="display:none"></div>`);
+          <p class="p-sub" style="margin-top:14px">By signing in you agree to the <a href="#" onclick="toggleLoginTerms();return false">Terms and Conditions</a>.</p><div id="loginTerms" style="display:none"></div>`);
         if (name === "join" || name === "link") {
           const isLink = name === "link";
           return wrap(`${head}<h2>${isLink ? "Link your login to a business" : "Join your business"}</h2><p class="p-sub">${isLink ? "Your login is not linked to a business yet. Enter the invite code you were given." : "Enter the invite code you were given and create your login."}</p>
@@ -5670,7 +5864,7 @@
           )
           .join("");
         el.innerHTML = `<h2>Team and access</h2><p class="p-sub">${summary || "No one yet"}. You can add as many people as you need in each role, and each person has their own login.</p><div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <div class="form-grid" style="margin-top:12px"><div class="form-group"><label for="invRole">Invite a person as</label><select id="invRole"><option value="sales">Sales Manager</option><option value="gm">General Manager</option><option value="ops">Production Manager</option><option value="staff">Cashier</option><option value="owner">Owner</option></select></div></div>
+        <div class="form-grid" style="margin-top:12px"><div class="form-group"><label for="invRole">Invite a person as</label><select id="invRole"><option value="sales">Sales</option><option value="gm">Manager</option><option value="ops">Production</option><option value="staff">Cashier</option><option value="owner">Owner</option></select></div></div>
         <div style="margin-top:10px"><button type="button" class="btn btn-primary" onclick="createInvite()">Create invite code</button></div>${inv}
         <p style="margin-top:8px;font-size:.8rem;color:var(--muted)">Send the code and this page address to the person. A code works once and expires after 5 minutes. They enter it, create their login and accept the terms.</p>`;
       }
