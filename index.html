@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Business Tracker</title>
+    <title>LegerPro by Abia Tech</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230b7a8a'/%3E%3Cpath d='M12 36 24 10l12 26' fill='none' stroke='%23fff' stroke-width='4.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 31.5l6-4 4 2.5 8-7' fill='none' stroke='%23bbf7d0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -68,6 +72,39 @@
       body.no-money #tab-packaging table:has(#pkgRestockTableBody) th:nth-child(6),
       body.no-money #tab-packaging table:has(#pkgRestockTableBody) th:nth-child(7) {
         display: none;
+      }
+      .wa-btn {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #25d366;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 11px 16px;
+        border-radius: 999px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      }
+      .wa-btn:hover {
+        background: #1ebe5b;
+      }
+      @media (max-width: 520px) {
+        .wa-btn span {
+          display: none;
+        }
+        .wa-btn {
+          padding: 12px;
+        }
+      }
+      @media print {
+        .wa-btn {
+          display: none;
+        }
       }
       header.app-header {
         background: linear-gradient(135deg, var(--brand-blue-dark) 0%, var(--brand-blue) 52%, var(--brand-green) 100%);
@@ -741,7 +778,10 @@
         margin-top: 0;
       }
       .p-brand {
-        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.35rem;
         font-weight: 800;
         color: var(--brand-blue-dark);
         margin-bottom: 14px;
@@ -937,13 +977,44 @@
   </head>
   <body>
     <div id="plat"></div>
+    <a
+      id="waBtn"
+      class="wa-btn"
+      href="https://wa.me/256701721208"
+      target="_blank"
+      rel="noopener"
+      aria-label="Chat with Abia Tech on WhatsApp"
+    >
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <path
+          fill="#fff"
+          d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.8 2 6.8L3 29l6.6-2c1.9 1 4 1.6 6.4 1.6 7.2 0 13-5.7 13-12.8S23.200 3 16 3zm0 23.200c-2.100 0-4-.6-5.700-1.600l-.4-.2-3.900 1.200 1.200-3.800-.3-.4a10.200 10.200 0 0 1-1.600-5.500C5.300 10.200 10.100 5.600 16 5.600s10.700 4.600 10.700 10.200S21.900 26.200 16 26.200zm5.900-7.600c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7 0a8.600 8.600 0 0 1-4.300-3.700c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400s-1 1-1 2.500 1.100 2.900 1.200 3.100 2.100 3.300 5.200 4.600c1.900.8 2.700.9 3.600.8.600-.1 1.900-.8 2.100-1.500s.3-1.400.2-1.500-.3-.2-.6-.4z"
+        />
+      </svg>
+      <span>Inquiries? WhatsApp us</span>
+    </a>
     <!-- GATEKEEPER LOCK SCREEN -->
     <header class="app-header">
       <div class="brand-lockup">
         <div class="brand-logo" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L4 6.5V17.5L12 22L20 17.5V6.5L12 2Z" stroke="#ffffff" stroke-width="2" />
-            <path d="M12 7L8 16H10.2L11 14H13L13.8 16H16L12 7ZM11.5 12.3L12 10.7L12.5 12.3H11.5Z" fill="#dcfce7" />
+          <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
+            <path
+              d="M12 36 24 10l12 26"
+              fill="none"
+              stroke="#fff"
+              stroke-width="4.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M15 31.5l6-4 4 2.5 8-7"
+              fill="none"
+              stroke="#bbf7d0"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="33" cy="23" r="2.6" fill="#bbf7d0" />
           </svg>
         </div>
         <div>
@@ -1291,9 +1362,9 @@
                   <th class="num">Bran Kg</th>
                   <th class="num">Prod. Loss</th>
                   <th class="num sup-money">Maize Cost</th>
-                  <th class="num">Labour</th>
-                  <th class="num">Power</th>
-                  <th class="num">Packaging</th>
+                  <th class="num sup-money">Labour</th>
+                  <th class="num sup-money">Power</th>
+                  <th class="num sup-money">Packaging</th>
                   <th class="num">Revenue</th>
                   <th class="num">Batch P&amp;L (Owner)</th>
                   <th>Actions</th>
@@ -4420,6 +4491,7 @@
 
       function renderRateStrip() {
         const strip = document.getElementById("activeRatesStrip");
+        strip.classList.add("sup-money");
         if (state.activeTab === "milling" || state.activeTab === "packaging") {
           strip.classList.add("visible");
           strip.innerHTML = `<span>Labour: <strong>${fmt(state.labourRate)} UGX/kg</strong></span><span class="green-tag">Electricity: <strong>${fmt(state.elecRate)} UGX/kg</strong></span><span>5Kg: <strong>${fmt(getBagRate("5kg"))}</strong></span><span class="green-tag">10Kg: <strong>${fmt(getBagRate("10kg"))}</strong></span><span>25Kg: <strong>${fmt(getBagRate("25kg"))}</strong></span><span class="green-tag">50Kg: <strong>${fmt(getBagRate("50kg"))}</strong></span>`;
@@ -4605,8 +4677,8 @@
             <td class="num"><strong>${c.flourYieldPct.toFixed(1)}%</strong></td>
             <td class="num">${fmt(c.branKg)}${c.hasPendingBran ? "*" : ""}</td>
             <td class="num">${fmt(c.productionLossKg)}</td>
-            <td class="num sup-money">${fmt(c.maizeCost)}</td><td class="num">${fmt(c.labourCost)}</td><td class="num">${fmt(c.powerCost)}</td>
-            <td class="num">${fmt(c.packagingCost)}</td><td class="num">${fmt(c.batchRevenue)}</td><td class="num">${pnlCell}</td>
+            <td class="num sup-money">${fmt(c.maizeCost)}</td><td class="num sup-money">${fmt(c.labourCost)}</td><td class="num sup-money">${fmt(c.powerCost)}</td>
+            <td class="num sup-money">${fmt(c.packagingCost)}</td><td class="num">${fmt(c.batchRevenue)}</td><td class="num">${pnlCell}</td>
             <td>
               ${c.uncleanedRawKg > 0 ? `<button type="button" class="btn btn-primary btn-sm" onclick="openCleanStageModal('${b.id}')">+ Clean</button>` : ""}
               ${c.unmilledCleanedKg > 0 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openMillStageModal('${b.id}')">+ Mill</button>` : ""}
@@ -4923,6 +4995,14 @@
         appId: "1:357231797508:web:0c89f9ec4140e08f6e5c51",
       };
       const INVITE_TTL = 5 * 60 * 1000;
+      const logoSvg = (s, id) =>
+        `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6fb3"/><stop offset="1" stop-color="#0a8f4a"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg${id})"/><path d="M12 36 24 10l12 26" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 31.5l6-4 4 2.5 8-7" fill="none" stroke="#bbf7d0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="23" r="2.6" fill="#bbf7d0"/></svg>`;
+      const APP_NAME = "LegerPro";
+      const DEFAULT_TERMS = {
+        version: "1.0",
+        title: "Terms and Conditions of Use",
+        text: 'Version 1.0, effective 19 December 2026\n\nThese Terms and Conditions ("Terms") are an agreement between Abia Tech Solutions ("we", "us", "the Provider") and the business that signs up to use LegerPro ("you", "the Business"). Please read them carefully. By ticking "I have read and accept" when you sign up, you agree to these Terms on behalf of yourself and your Business.\n\n1. The service\n1.1 We provide an online system that helps a business record and track its sales, credit, expenses, stock, suppliers, production and related reports ("the Service").\n1.2 Each business has its own private account. Your records are kept separate from those of every other business, and no other business can see them.\n1.3 You must be at least 18 years old and authorised to sign up on behalf of the Business.\n\n2. Accounts and users\n2.1 The person who signs up with the invite code we give them becomes the Owner of the Business account. The Owner may invite staff and give each person a role (for example General Manager, Sales Manager, Production Manager or Cashier) that decides what they can see and do. A Business may have as many users as it needs, including several people in the same role.\n2.2 Each person must use their own login. Passwords must not be shared. You are responsible for everything done using your Business\'s logins.\n2.3 The Owner must remove or change the access of any staff member who leaves or should no longer have access.\n2.4 Every user must accept these Terms before using the Service. When we change the Terms (see section 12), every user must accept the new version before continuing.\n\n3. Free first month\n3.1 A new Business can use the Service free of charge until the 28th day of the month after the month in which it joined. For example, a Business that joins on 10 December may use the Service free until 28 January.\n3.2 The free period is meant to let you try the Service and see its value. No payment is needed during it.\n\n4. Subscription and payment\n4.1 After the free period, the Service is paid for monthly, in advance. The monthly price for your Business is agreed with us and recorded on your Business\'s account. Different businesses may have different prices.\n4.2 Payment for the coming month must be made on or before the 28th day of each month. Each payment extends access up to the 28th of the following month.\n4.3 Payment is made by mobile money or another method we tell you about, as shown on your Business\'s account. A payment counts only once it has been confirmed and recorded on your account.\n4.4 Payments already made are not refunded, unless we decide otherwise in a particular case.\n4.5 We may change the price for a Business by giving at least 30 days\' written notice (including a message in the system). The new price applies from the next payment period.\n\n5. Reminders\n5.1 To help you avoid interruption, the system shows a payment reminder to all users every day on the 25th, 26th and 27th of the month, if payment for the next period has not been recorded.\n5.2 We may also send reminders by SMS, WhatsApp, phone call or email. Not receiving a reminder does not change the payment deadline.\n\n6. What happens if you do not pay\n6.1 If payment has not been recorded by the end of the 28th, your Business account is locked automatically.\n6.2 While the account is locked, no user can access any records, reports or other data in the Service. Users can only see a payment page showing the amount due and how to pay. Data cannot be viewed, changed, exported or downloaded while the account is locked.\n6.3 Your account is unlocked immediately once payment is confirmed and recorded, and all your records will be exactly as you left them.\n6.4 Locking an account for non-payment is not a breach of this agreement by us, and we are not responsible for any loss, delay or inconvenience caused by a lock.\n\n7. Keeping your data after a lock\n7.1 We will keep your Business\'s data safely for 3 months after the date your account is locked.\n7.2 If you pay within those 3 months, your account and all your data are restored in full.\n7.3 If your account stays locked for more than 3 months, we may permanently delete your Business\'s data, and it cannot be recovered. We will try to send a final notice before deletion, but we are not required to do so.\n7.4 This section also applies if you or we end the agreement under section 11.\n\n8. Your data and privacy\n8.1 Your data belongs to your Business. We do not own it and will not sell it. We only use it to run the Service, keep it secure, and provide support.\n8.2 The records you enter may include personal information about your customers, suppliers and staff. You are responsible for having the right to record that information and for using it lawfully.\n8.3 We will take reasonable steps to protect the data we hold in line with the Data Protection and Privacy Act, 2019 of Uganda and other applicable laws. We will only share data where the law requires us to, or where you have asked us to.\n8.4 We may see your Business\'s data and account details where needed to give support, fix a problem, confirm payments or keep the Service secure.\n8.5 We record when each user accepts these Terms (the person, the Business, the date and time, and the version accepted). We keep this record as proof of your agreement.\n\n9. Your responsibilities\n9.1 You must enter records honestly and accurately, and use the Service only for lawful business purposes.\n9.2 You must not try to access another business\'s data, bypass the payment lock, copy or resell the Service, or interfere with how it works.\n9.3 You must keep your own copies of any information you need to keep by law or for your own purposes, as far as the Service allows.\n\n10. Limits of the Service and our responsibility\n10.1 The Service is a tool. Totals, balances, profit figures and reports are calculated from the information you enter. If entries are missing, wrong or late, the results will be wrong. You remain responsible for your business decisions.\n10.2 The Service is not accounting, tax, legal or financial advice.\n10.3 We work to keep the Service available and secure, but we do not promise that it will always be free of interruptions or errors. The Service is provided "as is".\n10.4 To the fullest extent the law allows, we are not responsible for indirect or consequential losses (such as lost profits or lost business). Our total responsibility for any claim is limited to the amount you paid us in the 3 months before the claim arose.\n\n11. Ending the agreement\n11.1 You may stop using the Service at any time by telling us. You must still pay any amount already due.\n11.2 We may suspend or end your account if you break these Terms, misuse the Service, or put other users or the Service at risk. We will try to tell you why.\n11.3 When the agreement ends, the 3-month data period in section 7 applies.\n\n12. Changes to these Terms\n12.1 We may update these Terms from time to time. Each version has a version number and an effective date.\n12.2 When the Terms change, we will tell you in the system, and every user must accept the new version the next time they log in. If you do not accept, you will not be able to continue using the Service.\n\n13. General\n13.1 These Terms are governed by the laws of the Republic of Uganda. Any dispute will first be discussed in good faith, and if not resolved, will be handled by the courts of Uganda.\n13.2 These Terms are the whole agreement between you and us about the Service. If any part is found invalid, the rest still applies.\n13.3 We may contact you using the phone number or email on your account.\n\n14. Contact\nAbia Tech Solutions\nPhone / WhatsApp: 0701721208\nEmail: abiaaturinda03@gmail.com\n\nBy ticking "I have read and accept", I confirm that I have read these Terms, that I am authorised to accept them for my Business, and that I agree to be bound by them.',
+      };
       const hhmm = (ms) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       const ROLE_LABEL = {
         owner: "Owner",
@@ -5054,7 +5134,28 @@
       const ugx = (n) => "UGX " + Math.round(Number(n || 0)).toLocaleString("en-US");
 
       // ---------- screens ----------
+      const WA_NUMBER = "256701721208";
+      function updateWa(screen) {
+        const a = document.getElementById("waBtn");
+        if (!a) return;
+        const show = P.role === "owner" && !P.isAdmin && (!screen || screen === "locked");
+        a.style.display = show ? "" : "none";
+        const who = P.profile && P.profile.name ? " from " + P.profile.name + (P.name ? " (" + P.name + ")" : "") : "";
+        a.href =
+          "https://wa.me/" +
+          WA_NUMBER +
+          "?text=" +
+          encodeURIComponent("Hello Abia Tech, I have an inquiry about LegerPro" + who + ".");
+      }
+      function toggleLoginTerms() {
+        const el = document.getElementById("loginTerms");
+        if (!el) return;
+        const t = P.termsPub || DEFAULT_TERMS;
+        el.innerHTML = `<div class="p-terms">${E(t.text)}</div>`;
+        el.style.display = el.style.display === "none" ? "block" : "none";
+      }
       function showScreen(name, msg) {
+        updateWa(name);
         const el = document.getElementById("plat");
         document.body.classList.toggle("plat-on", Boolean(name));
         if (!name) {
@@ -5064,7 +5165,7 @@
         const m = msg ? `<div class="p-err">${E(msg)}</div>` : "";
         const wrap = (inner, wide) =>
           (el.innerHTML = `<div class="p-wrap"><div class="p-card${wide ? " wide" : ""}">${inner}</div></div>`);
-        const head = `<div class="p-brand">Business Tracker</div>`;
+        const head = `<div class="p-brand">${logoSvg(46, "h")}<span>${APP_NAME}<small>by Abia Tech Solutions</small></span></div>`;
         if (name === "loading") return wrap(`${head}<p class="p-sub">Loading…</p>`);
         if (name === "setup")
           return wrap(
@@ -5074,7 +5175,8 @@
           return wrap(`${head}<h2>Sign in</h2><p class="p-sub">Use your phone number and password.</p>
           <form onsubmit="doLogin(event)"><label>Phone number</label><input id="lgPh" inputmode="tel" autocomplete="username" required>
           <label>Password</label><input id="lgPw" type="password" autocomplete="current-password" required>${m}
-          <div class="p-row"><button class="p-btn" type="submit">Sign in</button><button class="p-btn alt" type="button" onclick="showScreen('join')">I have an invite code</button></div></form>`);
+          <div class="p-row"><button class="p-btn" type="submit">Sign in</button><button class="p-btn alt" type="button" onclick="showScreen('join')">I have an invite code</button></div></form>
+          <p class="p-sub" style="margin-top:14px">By signing in you agree to the <a href="#" onclick="toggleLoginTerms();return false">Terms and Conditions</a>. You are asked to accept them the first time you sign in, and again whenever they change.</p><div id="loginTerms" style="display:none"></div>`);
         if (name === "join" || name === "link") {
           const isLink = name === "link";
           return wrap(`${head}<h2>${isLink ? "Link your login to a business" : "Join your business"}</h2><p class="p-sub">${isLink ? "Your login is not linked to a business yet. Enter the invite code you were given." : "Enter the invite code you were given and create your login."}</p>
@@ -5169,9 +5271,7 @@
               .ref("termsVersions/latest")
               .once("value")
               .then((t) => {
-                if (!t.val())
-                  return failJoin("The terms have not been published yet. Please contact your service provider.", back);
-                P.terms = t.val();
+                P.terms = t.val() || DEFAULT_TERMS;
                 P.pend = Object.assign({ inv, mode: back }, info);
                 showScreen("terms");
               });
@@ -5290,8 +5390,7 @@
           P.db.ref("termsVersions/latest").once("value"),
         ]).then(([pr, tv]) => {
           P.profile = pr.val() || {};
-          P.terms = tv.val();
-          if (!P.terms) return startBilling();
+          P.terms = tv.val() || DEFAULT_TERMS;
           return P.db
             .ref(BIZ() + "/terms/" + P.user.uid + "/" + verKey(P.terms.version))
             .once("value")
@@ -5346,6 +5445,7 @@
         state.gateUnlocked = true;
         state.activeRole = ROLE_LABEL[P.role];
         document.body.classList.toggle("no-money", !canSeeSupplierMoney());
+        updateWa("");
         const mp = document.getElementById("millPriceKg");
         if (mp) mp.required = canSeeSupplierMoney();
         ["pkgUnitCost", "pkgMode"].forEach((i) => {
@@ -5358,7 +5458,8 @@
         P.expLoaded = false;
         P.ready = true;
         document.getElementById("brandName").textContent = (P.profile && P.profile.name) || "Business";
-        document.getElementById("brandTagline").textContent = (P.profile && P.profile.tagline) || "";
+        document.getElementById("brandTagline").textContent =
+          (P.profile && P.profile.tagline) || APP_NAME + " by Abia Tech";
         document.title = ((P.profile && P.profile.name) || "Business") + " — Tracker";
         Object.keys(SEC_KEYS).filter(canRead).forEach(listenSection);
         listenExpenses();
@@ -5457,6 +5558,19 @@
         if (!P.ready || !P.inApp) return;
         Object.keys(SEC_KEYS).forEach((sec) => {
           if (!canRead(sec) || !canWrite(sec) || !P.loaded[sec]) return;
+          if (P.last[sec]) {
+            let prev = {};
+            try {
+              prev = JSON.parse(P.last[sec]);
+            } catch (e) {}
+            SEC_KEYS[sec].forEach((k) => {
+              if (!ARRAY_KEYS.includes(k)) return;
+              const old = new Set((Array.isArray(prev[k]) ? prev[k] : []).map((x) => x && x.id));
+              (state[k] || []).forEach((x) => {
+                if (x && x.id && !old.has(x.id) && !x.recBy) x.recBy = P.name;
+              });
+            });
+          }
           const j = secJson(sec);
           if (j === P.last[sec]) return;
           P.last[sec] = j;
@@ -5536,7 +5650,13 @@
       function renderTeam() {
         const el = document.getElementById("teamCard");
         if (!el || P.role !== "owner") return;
+        const cnt = {};
+        Object.values(P.team || {}).forEach((t) => (cnt[t.role] = (cnt[t.role] || 0) + 1));
+        const summary = Object.keys(cnt)
+          .map((r) => `${cnt[r]} ${ROLE_LABEL[r] || r}${cnt[r] > 1 ? "s" : ""}`)
+          .join(" · ");
         const rows = Object.values(P.team || {})
+          .sort((a, b) => String(a.role).localeCompare(String(b.role)) || String(a.name).localeCompare(String(b.name)))
           .map(
             (t) =>
               `<tr><td>${E(t.name)}</td><td>${E(ROLE_LABEL[t.role] || t.role)}</td><td>${E(t.phone || "")}</td></tr>`,
@@ -5549,8 +5669,8 @@
               `<div class="p-code">${E(ROLE_LABEL[i.role])}: <strong>${E(i.code)}</strong> &mdash; valid until ${hhmm(i.expiresAt)} (5 minutes)</div>`,
           )
           .join("");
-        el.innerHTML = `<h2>Team and access</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <div class="form-grid" style="margin-top:12px"><div class="form-group"><label for="invRole">Invite a person as</label><select id="invRole"><option value="sales">Sales Manager</option><option value="ops">Operations Manager</option><option value="staff">Cashier</option><option value="owner">General Manager</option></select></div></div>
+        el.innerHTML = `<h2>Team and access</h2><p class="p-sub">${summary || "No one yet"}. You can add as many people as you need in each role, and each person has their own login.</p><div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="form-grid" style="margin-top:12px"><div class="form-group"><label for="invRole">Invite a person as</label><select id="invRole"><option value="sales">Sales Manager</option><option value="gm">General Manager</option><option value="ops">Production Manager</option><option value="staff">Cashier</option><option value="owner">Owner</option></select></div></div>
         <div style="margin-top:10px"><button type="button" class="btn btn-primary" onclick="createInvite()">Create invite code</button></div>${inv}
         <p style="margin-top:8px;font-size:.8rem;color:var(--muted)">Send the code and this page address to the person. A code works once and expires after 5 minutes. They enter it, create their login and accept the terms.</p>`;
       }
@@ -5590,6 +5710,21 @@
           if (P.isAdmin && !P.adminBusy) showScreen("admin");
         });
         P.ls.push([r, "value", h]);
+        P.teams = {};
+        const rt = P.db.ref("businessIndex");
+        const ht = rt.on("value", (s) => {
+          Object.keys(s.val() || {}).forEach((id) => {
+            if (id in P.teams) return;
+            P.teams[id] = null;
+            const tr = P.db.ref("businesses/" + id + "/team");
+            const th = tr.on("value", (x) => {
+              P.teams[id] = x.val() || {};
+              if (P.isAdmin && !P.adminBusy) showScreen("admin");
+            });
+            P.ls.push([tr, "value", th]);
+          });
+        });
+        P.ls.push([rt, "value", ht]);
         P.db
           .ref("termsVersions/latest")
           .once("value")
@@ -5598,6 +5733,7 @@
             if (P.isAdmin) showScreen("admin");
           });
       }
+      const ownerIn = (id) => Object.values((P.teams || {})[id] || {}).some((t) => t && t.role === "owner");
       const paidSoFar = (b) => Object.values(b.payments || {}).reduce((s, x) => s + Number(x.amount || 0), 0);
       const demandedNow = (b) => (dayNo(Number(b.paidUntil)) - dayNo(nowMs()) <= 3 ? Number(b.price || 0) : 0);
       function onPlatform(ms) {
@@ -5622,8 +5758,8 @@
                   .reduce((a, x) => a + Number(x.amount || 0), 0),
               0,
             ),
-            demand: ids.reduce((s, id) => s + demandedNow(ix[id]), 0),
-            locked: ids.filter((id) => Number(ix[id].paidUntil) <= nowMs()).length,
+            demand: ids.filter(ownerIn).reduce((s, id) => s + demandedNow(ix[id]), 0),
+            locked: ids.filter((id) => ownerIn(id) && Number(ix[id].paidUntil) <= nowMs()).length,
             recurring: ids
               .filter((id) => Number(ix[id].paidUntil) > nowMs())
               .reduce((s, id) => s + Number(ix[id].price || 0), 0),
@@ -5634,20 +5770,21 @@
             .map((id) => {
               const b = ix[id],
                 left = dayNo(Number(b.paidUntil)) - dayNo(nowMs()),
-                st =
-                  Number(b.paidUntil) <= nowMs()
+                st = !ownerIn(id)
+                  ? ["Not signed up yet", "warn"]
+                  : Number(b.paidUntil) <= nowMs()
                     ? ["Locked", "bad"]
                     : left <= 3
                       ? ["Payment due", "warn"]
                       : b.trial
                         ? ["Free month", "ok"]
                         : ["Active", "ok"];
-              return `<tr><td><strong>${E(b.name)}</strong></td><td>${ugx(b.price)}</td><td>${onPlatform(b.createdAt)}</td><td>${ugx(paidSoFar(b))}</td><td>${demandedNow(b) ? "<strong>" + ugx(demandedNow(b)) + "</strong>" : "-"}</td><td>${b.paidUntil ? fmtDay(b.paidUntil) : "-"}</td><td><span class="p-pill ${st[1]}">${st[0]}</span></td>
-              <td><button class="p-btn sm" onclick="adminPay('${id}')">Record payment</button> <button class="p-btn sm alt" onclick="adminPayments('${id}')">Payments</button> <button class="p-btn sm alt" onclick="adminPrice('${id}')">Price</button> <button class="p-btn sm alt" onclick="adminInvite('${id}')">Owner invite</button> <button class="p-btn sm alt" onclick="adminTerms('${id}')">Terms</button> <button class="p-btn sm alt" onclick="adminImport('${id}')">Import backup</button></td></tr>`;
+              return `<tr><td><strong>${E(b.name)}</strong><br><small>${Object.keys((P.teams || {})[id] || {}).length} user(s)</small></td><td>${ugx(b.price)}</td><td>${onPlatform(b.createdAt)}</td><td>${ugx(paidSoFar(b))}</td><td>${ownerIn(id) && demandedNow(b) ? "<strong>" + ugx(demandedNow(b)) + "</strong>" : "-"}</td><td>${b.paidUntil ? fmtDay(b.paidUntil) : "-"}</td><td><span class="p-pill ${st[1]}">${st[0]}</span></td>
+              <td><button class="p-btn sm" onclick="adminPay('${id}')">Record payment</button> <button class="p-btn sm alt" onclick="adminPayments('${id}')">Payment history</button> <button class="p-btn sm alt" onclick="adminPrice('${id}')">Price</button> <button class="p-btn sm alt" onclick="adminInvite('${id}')">New owner code</button> <button class="p-btn sm alt" onclick="adminTerms('${id}')">Accepted terms</button> <button class="p-btn sm alt" onclick="adminImport('${id}')">Import old data</button></td></tr>`;
             })
             .join("");
         const t = P.terms || {};
-        return `<div class="p-brand">Admin console<small>Logged in as ${E(P.user.email)}</small></div><div class="p-row" style="justify-content:flex-end;margin:0 0 8px"><button class="p-btn alt sm" onclick="signOut()">Sign out</button></div>
+        return `<div class="p-brand">${logoSvg(46, "a")}<span>${APP_NAME} admin console<small>Logged in as ${E(P.user.email)}</small></span></div><div class="p-row" style="justify-content:flex-end;margin:0 0 8px"><button class="p-btn alt sm" onclick="signOut()">Sign out</button></div>
         ${P.adminMsg ? `<div class="p-code">${P.adminMsg}</div>` : ""}
         <h2>Payments summary</h2><div class="p-kgrid">${kpi("Received so far", ugx(sum.all), "all businesses, all time")}${kpi("Received this month", ugx(sum.month))}${kpi("Demanded now", ugx(sum.demand), "due within 3 days or overdue")}${kpi("Monthly subscriptions", ugx(sum.recurring), "businesses not locked")}${kpi("Businesses", ids.length, sum.locked + " locked")}</div>
         <h2 style="margin-top:18px">Businesses</h2><div class="p-tw"><table class="p-table"><tr><th>Business</th><th>Price / month</th><th>On platform</th><th>Paid so far</th><th>Demanded now</th><th>Paid until</th><th>Status</th><th></th></tr>${rows || '<tr><td colspan="8">No businesses yet.</td></tr>'}</table></div>
@@ -5655,7 +5792,7 @@
         <div><label>Tagline (optional)</label><input id="nbTag"></div><div><label>How to pay (shown to the owner)</label><input id="nbPay" placeholder="MTN MoMo 07xx xxx xxx, name"></div></div><div class="p-row"><button class="p-btn" type="submit">Create business and invite code</button></div></form>
         <h2 style="margin-top:18px">Terms and conditions (current: ${t.version ? "version " + E(t.version) : "none published"})</h2>
         <form onsubmit="adminPublishTerms(event)"><div class="p-grid"><div><label>Version</label><input id="tvVer" value="${E(t.version ? String(Number(t.version) + 1 || "") : "1.0")}" required></div><div><label>Title</label><input id="tvTitle" value="${E(t.title || "Terms and Conditions of Use")}" required></div></div>
-        <label>Full text (everyone must accept a new version before continuing)</label><textarea id="tvText" rows="7" required>${E(t.text || "")}</textarea><div class="p-row"><button class="p-btn" type="submit">Publish this version</button></div></form>
+        <label>Full text (everyone must accept a new version before continuing)</label><textarea id="tvText" rows="7" required>${E(t.text || DEFAULT_TERMS.text)}</textarea><div class="p-row"><button class="p-btn" type="submit">Publish this version</button></div></form>
         <input type="file" id="impFile" accept=".json" style="display:none" onchange="adminImportFile(event)"><div id="adminOut"></div>`;
       }
       function adminSay(m) {
@@ -5711,6 +5848,12 @@
           .catch((err) => adminSay("Could not create: " + E(err.message)));
       }
       function adminPay(id) {
+        if (!ownerIn(id)) {
+          adminSay(
+            `${E(P.index[id].name)} has not signed up yet. A payment can only be recorded after its owner has joined with the invite code. Use "New owner code" if the code has expired.`,
+          );
+          return;
+        }
         const b = P.index[id],
           until = nextDue(b.paidUntil),
           amount = Number(prompt("Amount received (UGX)", b.price) || 0);
