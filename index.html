@@ -5172,8 +5172,8 @@
             `${head}<h2>Almost ready</h2><p class="p-sub">Open <code>index.html</code>, find <code>firebaseConfig</code> and paste your Firebase <code>apiKey</code> and <code>appId</code> (Project settings → Your apps).</p>`,
           );
         if (name === "login")
-          return wrap(`${head}<h2>Sign in</h2><p class="p-sub">Use your phone number and password.</p>
-          <form onsubmit="doLogin(event)"><label>Phone number</label><input id="lgPh" inputmode="tel" autocomplete="username" required>
+          return wrap(`${head}<h2>Sign in</h2><p class="p-sub">Staff use their phone number. The platform admin uses an email address.</p>
+          <form onsubmit="doLogin(event)"><label>Phone number or email</label><input id="lgPh" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="0701234567 or name@email.com" required>
           <label>Password</label><input id="lgPw" type="password" autocomplete="current-password" required>${m}
           <div class="p-row"><button class="p-btn" type="submit">Sign in</button><button class="p-btn alt" type="button" onclick="showScreen('join')">I have an invite code</button></div></form>
           <p class="p-sub" style="margin-top:14px">By signing in you agree to the <a href="#" onclick="toggleLoginTerms();return false">Terms and Conditions</a>. You are asked to accept them the first time you sign in, and again whenever they change.</p><div id="loginTerms" style="display:none"></div>`);
@@ -5208,7 +5208,7 @@
             toEmail(document.getElementById("lgPh").value),
             document.getElementById("lgPw").value,
           )
-          .catch(() => showScreen("login", "Phone number or password is not right."));
+          .catch(() => showScreen("login", "Phone number, email or password is not right."));
       }
       function doJoin(e) {
         e.preventDefault();
